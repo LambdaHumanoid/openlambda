@@ -10,14 +10,19 @@
   <a href="https://arxiv.org/abs/2610.18950"><img src="https://img.shields.io/badge/arXiv-Paper-B31B1B" alt="arXiv Paper"></a>
   <a href="https://lambdahumanoid.github.io/"><img src="https://img.shields.io/badge/Project-Page-6950C8" alt="Project Page"></a>
   <a href="https://huggingface.co/papers/2610.18950"><img src="https://img.shields.io/badge/Hugging_Face-Paper-FFD21E" alt="Hugging Face Paper"></a>
+  <a href="https://huggingface.co/lambda-humanoid"><img src="https://img.shields.io/badge/Hugging_Face-lambda--humanoid-FFD21E" alt="Hugging Face lambda-humanoid"></a>
   <a href="https://lambdahumanoid.github.io/#report-video"><img src="https://img.shields.io/badge/Video-Demo-2563EB" alt="Video Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3DA639" alt="License: Apache 2.0"></a>
   <br>
   <a href="https://huggingface.co/lambda-humanoid/lambda0-midtrain-100k"><img src="https://img.shields.io/badge/🤗_Model-Pretrained_checkpoint-FFD21E" alt="Pretrained checkpoint"></a>
-  <a href="https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints"><img src="https://img.shields.io/badge/🤗_Model-SIMPLE_checkpoints-FFD21E" alt="SIMPLE checkpoints"></a>
-  <a href="https://huggingface.co/lambda-humanoid/lambda0-humano100-100k"><img src="https://img.shields.io/badge/🤗_Model-HUMANO_checkpoint-FFD21E" alt="HUMANO all-in-one checkpoint"></a>
-  <a href="https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker"><img src="https://img.shields.io/badge/🤗_Docker-SIMPLE_eval-FFD21E" alt="SIMPLE evaluation Docker"></a>
   <a href="https://huggingface.co/spaces/lambda-humanoid/HumanVerse-500-Viewer"><img src="https://img.shields.io/badge/🤗_Space-HumanVerse_viewer-FFD21E" alt="HumanVerse viewer"></a>
+  <a href="https://github.com/LambdaHumanoid/OnboardMimic"><img src="https://img.shields.io/badge/🚀_WBC-OnboardMimic-181717" alt="OnboardMimic"></a>
+  <a href="docs/robot_inference/README.md"><img src="https://img.shields.io/badge/📖_Guide-G1_Tutorial-0EA5E9" alt="Unitree G1 Tutorial"></a>
+  <br>
+  <a href="https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints"><img src="https://img.shields.io/badge/🤗_Model-SIMPLE_checkpoints-FFD21E" alt="SIMPLE checkpoints"></a>
+  <a href="https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker"><img src="https://img.shields.io/badge/🤗_Docker-SIMPLE_eval-FFD21E" alt="SIMPLE evaluation Docker"></a>
+  <a href="https://huggingface.co/lambda-humanoid/lambda0-humano100-100k"><img src="https://img.shields.io/badge/🤗_Model-HUMANO_all--in--one-FFD21E" alt="HUMANO all-in-one checkpoint"></a>
+  <a href="https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints"><img src="https://img.shields.io/badge/🤗_Model-HUMANO_per--suite-FFD21E" alt="HUMANO per-suite checkpoints"></a>
 </p>
 
 <p align="center">
