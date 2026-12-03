@@ -218,6 +218,12 @@ def get_args_parser():
 
     parser.add_argument("--iters", type=int, default=100_000)
     parser.add_argument("--freeze_steps", type=int, default=0)
+    parser.add_argument(
+        "--freeze_vlm",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Freeze the VLM backbone (no grad, eval mode, excluded from optimizer).",
+    )
     parser.add_argument("--warmup_steps", type=int, default=1000)
     parser.add_argument("--new_module_warmup_steps", type=int, default=1000)
     parser.add_argument("--use_cosine_decay", action="store_true")
@@ -1227,6 +1233,9 @@ def run_training(args, model, processor, tracker_name="Lambda0") -> None:
         args.trainable_action_space_ids,
     )
     logger.info("Trainable action-space heads: %s", trainable_action_spaces)
+    if getattr(args, "freeze_vlm", False):
+        model.freeze_vlm_backbone()
+        logger.info("Frozen VLM backbone: training action expert and selected heads only.")
     optimizer = build_optimizer(model, args)
     # The iterable dataset owns rank and worker sharding. Preparing this
     # dataloader would shard it a second time and discard prefetched batches.

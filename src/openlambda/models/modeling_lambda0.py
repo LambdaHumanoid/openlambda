@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from typing import Any
 
 import torch
@@ -50,6 +51,7 @@ class Lambda0(PreTrainedModel):
         self.state_discrete_bins = config.state_discrete_bins
 
         self.vlm = vlm if vlm is not None else Qwen3_5Model(config.qwen_config)
+        self._vlm_frozen = False
         runtime_action_specs = action_space_specs_from_config(config.action_space_specs)
         self.action_space = HeterogeneousActionSpace(
             hidden_size=config.expert_hidden_size,
@@ -86,6 +88,19 @@ class Lambda0(PreTrainedModel):
     def gradient_checkpointing_disable(self) -> None:
         self.vlm.gradient_checkpointing_disable()
         self.action_expert.gradient_checkpointing = False
+
+    def freeze_vlm_backbone(self) -> None:
+        """Freeze VLM weights, keep VLM in eval mode, and skip VLM autograd."""
+        self._vlm_frozen = True
+        for parameter in self.vlm.parameters():
+            parameter.requires_grad_(False)
+        self.vlm.eval()
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if self._vlm_frozen:
+            self.vlm.eval()
+        return self
 
     @classmethod
     def from_vlm_pretrained(
@@ -314,31 +329,33 @@ class Lambda0(PreTrainedModel):
         aux_image_grid_thw: torch.LongTensor | None = None,
         aux_image_owner: torch.LongTensor | None = None,
     ) -> dict[str, Any]:
-        outputs = self.vlm(
-            input_ids=input_ids,
-            attention_mask=attention_mask,
-            pixel_values=pixel_values,
-            image_grid_thw=image_grid_thw,
-            mm_token_type_ids=mm_token_type_ids,
-            output_hidden_states=True,
-            use_cache=False,
-            return_dict=True,
-        )
-        if outputs.hidden_states is None:
-            raise RuntimeError("Qwen3.5 did not return hidden states.")
-        num_layers = self.config.expert_num_layers
-        if len(outputs.hidden_states) < num_layers:
-            raise RuntimeError(
-                f"Qwen3.5 returned {len(outputs.hidden_states)} hidden states "
-                f"for {num_layers} layers."
+        context = torch.no_grad() if self._vlm_frozen else nullcontext()
+        with context:
+            outputs = self.vlm(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                pixel_values=pixel_values,
+                image_grid_thw=image_grid_thw,
+                mm_token_type_ids=mm_token_type_ids,
+                output_hidden_states=True,
+                use_cache=False,
+                return_dict=True,
             )
-        layer_states = tuple(outputs.hidden_states[-num_layers:])
-        auxiliary_features, auxiliary_mask = self._pack_auxiliary_features(
-            aux_pixel_values,
-            aux_image_grid_thw,
-            aux_image_owner,
-            input_ids.shape[0],
-        )
+            if outputs.hidden_states is None:
+                raise RuntimeError("Qwen3.5 did not return hidden states.")
+            num_layers = self.config.expert_num_layers
+            if len(outputs.hidden_states) < num_layers:
+                raise RuntimeError(
+                    f"Qwen3.5 returned {len(outputs.hidden_states)} hidden states "
+                    f"for {num_layers} layers."
+                )
+            layer_states = tuple(outputs.hidden_states[-num_layers:])
+            auxiliary_features, auxiliary_mask = self._pack_auxiliary_features(
+                aux_pixel_values,
+                aux_image_grid_thw,
+                aux_image_owner,
+                input_ids.shape[0],
+            )
         return {
             "vlm_hidden_states": layer_states,
             "vlm_attention_mask": attention_mask,
