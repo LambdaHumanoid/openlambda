@@ -15,6 +15,7 @@
   <br>
   <a href="https://huggingface.co/lambda-humanoid/lambda0-midtrain-100k"><img src="https://img.shields.io/badge/🤗_Model-Pretrained_checkpoint-FFD21E" alt="Pretrained checkpoint"></a>
   <a href="https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints"><img src="https://img.shields.io/badge/🤗_Model-SIMPLE_checkpoints-FFD21E" alt="SIMPLE checkpoints"></a>
+  <a href="https://huggingface.co/lambda-humanoid/lambda0-humano100-100k"><img src="https://img.shields.io/badge/🤗_Model-HUMANO_checkpoint-FFD21E" alt="HUMANO all-in-one checkpoint"></a>
   <a href="https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker"><img src="https://img.shields.io/badge/🤗_Docker-SIMPLE_eval-FFD21E" alt="SIMPLE evaluation Docker"></a>
   <a href="https://huggingface.co/spaces/lambda-humanoid/HumanVerse-500-Viewer"><img src="https://img.shields.io/badge/🤗_Space-HumanVerse_viewer-FFD21E" alt="HumanVerse viewer"></a>
 </p>
@@ -47,6 +48,7 @@
 
 ## News
 
+- **`2026.12.03`** 🤗 We add **[HUMANO](https://github.com/Symbiosis-Robotics/HUMANO)** (Unitree G1 SONIC + Dex3) data and post-training support, and release the **[HUMANO all-in-one checkpoint](https://huggingface.co/lambda-humanoid/lambda0-humano100-100k)** alongside per-suite **[HUMANO checkpoints](https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints)**.
 - **`2026.11.26`** 🤗 We release the six-task **[SIMPLE checkpoints](https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints)** and prebuilt **[SIMPLE evaluation Docker image](https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker)**. See the [SIMPLE evaluation guide](docs/simple_evaluation.md) to get started.
 - **`2026.11.16`** 📖 We release the **Unitree G1 terminal inference runtime and beginner tutorial** (from demonstration recording to policy deployment). See the [inference guide](docs/robot_inference/README.md) ([中文入门教程](docs/robot_inference/tutorial.zh-CN.md)).
 - **`2026.11.11`** 🚀 We release **[OnboardMimic](https://github.com/LambdaHumanoid/OnboardMimic)**, an onboard WBC platform that brings **SONIC directly to Unitree G1’s Jetson**.
