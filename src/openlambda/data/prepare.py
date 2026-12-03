@@ -32,6 +32,19 @@ def _raw_table(path, columns):
 def raw_episode(meta, item):
     if meta["handler"].endswith(":CameraEpisodeHandler"):
         return load_camera_episode(meta, item)[:4]
+    if meta["handler"].endswith(":HumanoEpisodeHandler"):
+        from lambda0.data.domain_handler.humano import load_humano_parquet
+        root = Path(meta["root_path"])
+        episode = int(item["episode_index"])
+        template = meta["data_path"]
+        path = root / template.format(episode_index=episode, episode_chunk=episode // int(meta.get("chunks_size", 1000)))
+        state, action, _ = load_humano_parquet(path)
+        sm = np.ones_like(state, dtype=bool)
+        am = np.ones_like(action, dtype=bool)
+        spec = get_action_space_spec(meta["action_space"])
+        if state.shape != (item["length"], spec.proprio_dim) or action.shape != (item["length"], spec.action_dim):
+            raise ValueError(f"Invalid HUMANO raw shape: {path} got {state.shape}/{action.shape}")
+        return state, action, sm, am
     root = Path(meta["root_path"])
     episode = int(item["episode_index"])
     template = meta["data_path"]
@@ -127,8 +140,18 @@ def _write_bundle(output, *, args, source, data, metas, groups, stage):
                             masks[action_offset:action_offset+na, spec.proprio_dim:] = am
                             state_offset += ns
                             action_offset += na
-            proprio = quantile_parameters(values[:, :spec.proprio_dim], masks[:, :spec.proprio_dim])
-            action = quantile_parameters(values[:, spec.proprio_dim:], masks[:, spec.proprio_dim:])
+            is_humano = all(m["handler"].endswith(":HumanoEpisodeHandler") for m, _, _ in entries)
+            degenerate_span_threshold = 1e-3 if is_humano else None
+            proprio = quantile_parameters(
+                values[:, :spec.proprio_dim],
+                masks[:, :spec.proprio_dim],
+                degenerate_span_threshold=degenerate_span_threshold,
+            )
+            action = quantile_parameters(
+                values[:, spec.proprio_dim:],
+                masks[:, spec.proprio_dim:],
+                degenerate_span_threshold=degenerate_span_threshold,
+            )
             del values, masks
         group_train_ids = {m["dataset_name"]: [i["episode_index"] for i in train] for m, train, _ in entries}
         for meta, train, val in entries:

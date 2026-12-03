@@ -185,7 +185,7 @@ def resolve_experiment(cli):
     overrides = config.get("training", {})
     # Algorithmic contracts remain fixed; optimizer/system knobs are explicit.
     allowed_overrides = {"image_max_pixels", "learning_rate", "vlm_lr_coef", "conditioning_lr_coef", "weight_decay", "betas",
-                         "max_grad_norm", "iters", "warmup_steps", "new_module_warmup_steps", "min_lr_ratio",
+                         "max_grad_norm", "iters", "warmup_steps", "new_module_warmup_steps", "min_lr_ratio", "ema_decay",
                          "validation_interval", "validation_samples_per_episode", "validation_max_batches",
                          "validation_action_chunk_steps", "save_interval", "log_interval", "num_workers",
                          "gradient_checkpointing", "action_expert_gradient_checkpointing", "mixed_precision",

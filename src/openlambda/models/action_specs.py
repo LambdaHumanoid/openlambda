@@ -12,6 +12,7 @@ WRIST_ROTATION_6D_DIM = 6
 FINGER_JOINT_COUNT = 20
 FINGER_GEOMETRY_DIM = FINGER_JOINT_COUNT * 3
 REVO2_HAND_DIM = 6
+DEX3_HAND_DIM = 7
 SIMPLE_G1_HAND_DIM = 7
 SIMPLE_G1_ARM_DIM = 7
 SIMPLE_G1_TORSO_POSE_DIM = 4
@@ -130,6 +131,18 @@ ROBOT_SONIC_REVO2 = ActionSpaceSpec(
     ),
 )
 
+ROBOT_SONIC_DEX3 = ActionSpaceSpec(
+    id=5,
+    name="robot_sonic_dex3",
+    action_dim=78,
+    proprio_dim=46,
+    blocks=(
+        _block("sonic_motion", 0, 64),
+        _block("left_dex3", 64, 71),
+        _block("right_dex3", 71, 78),
+    ),
+)
+
 ROBOT_G1_SIMPLE_SIM = ActionSpaceSpec(
     id=3,
     name="robot_g1_simple_sim",
@@ -154,6 +167,7 @@ ACTION_SPACE_SPECS: Dict[int, ActionSpaceSpec] = {
         ROBOT_SONIC_REVO2,
         ROBOT_G1_SIMPLE_SIM,
         HUMAN_FULLBODY_SONIC_HAND_STATE,
+        ROBOT_SONIC_DEX3,
     )
 }
 ACTION_SPACE_NAME_TO_ID: Dict[str, int] = {
@@ -253,6 +267,7 @@ __all__ = [
     "FINGER_JOINT_COUNT",
     "FINGER_GEOMETRY_DIM",
     "REVO2_HAND_DIM",
+    "DEX3_HAND_DIM",
     "SIMPLE_G1_HAND_DIM",
     "SIMPLE_G1_ARM_DIM",
     "SIMPLE_G1_TORSO_POSE_DIM",
@@ -262,6 +277,7 @@ __all__ = [
     "HUMAN_FULLBODY_SONIC_HAND_STATE",
     "ROBOT_SONIC_REVO2",
     "ROBOT_G1_SIMPLE_SIM",
+    "ROBOT_SONIC_DEX3",
     "get_action_space_spec",
     "action_space_config",
     "action_space_specs_from_config",

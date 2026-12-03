@@ -20,7 +20,7 @@ def split_episodes(items, seed=0):
             [item for i, item in enumerate(items) if i in holdout])
 
 
-def quantile_parameters(values, valid):
+def quantile_parameters(values, valid, *, degenerate_span_threshold=None):
     values, valid = np.asarray(values), np.asarray(valid, dtype=bool)
     if values.ndim != 2 or valid.shape != values.shape:
         raise ValueError("Statistics require equally shaped [N,D] values/masks.")
@@ -36,7 +36,12 @@ def quantile_parameters(values, valid):
     low, high = np.asarray(q01), np.asarray(q99)
     # Exactly equivalent to 2*(x-q01)/(q99-q01+1e-6)-1.
     scale = (high - low + 1e-6) / 2
-    return {"q01": q01, "q99": q99, "location": (low + scale).tolist(), "scale": scale.tolist()}
+    location = low + scale
+    if degenerate_span_threshold is not None:
+        degenerate = (high - low) < degenerate_span_threshold
+        scale = np.where(degenerate, 1.0, scale)
+        location = np.where(degenerate, (low + high) / 2.0, location)
+    return {"q01": q01, "q99": q99, "location": location.tolist(), "scale": scale.tolist()}
 
 
 def valid_observations(state_mask, action_mask, horizon=50):
