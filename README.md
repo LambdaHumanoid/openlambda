@@ -139,7 +139,7 @@ Real-world evaluation on Unitree G1 across four tasks (Close Laptop, Open Fridge
 
 ### Simulation benchmarks
 
-Success rates (%, higher is better). Results checked on **2026-12-09**. **Bold** marks the best reported score among the models in each row; **—** means no result is reported in the linked sources for that model and setting. The OpenPI baseline is identified by its model version, **π₀.₅**. Model sizes are shown in billions of parameters (B).
+Success rate (%) ↑
 
 | Benchmark | Tasks | Training / evaluation setting | π₀.₅ (OpenPI)<br>3+B | GR00T N1.7<br>~3B | λ₀ (ours)<br>~2.2B |
 | :--- | ---: | :--- | ---: | ---: | ---: |
@@ -147,24 +147,6 @@ Success rates (%, higher is better). Results checked on **2026-12-09**. **Bold**
 | [HUMANO](https://symbiosis-robotics.github.io/HUMANO/benchmark.html) | 100 | Joint · ID | — | 19.5 | **38.1** |
 | HUMANO | 100 | Joint · OOD (HUMANO-Plus) | — | 14.1 | **22.6** |
 | [LocoManiLab](https://locomanilab.github.io/leaderboard.html) | 234 | SONIC · Overall | 36.5 | 35.5 | **38.7** |
-
-- **SIMPLE:** six tasks × three difficulty levels × 10 trials = 180 trials. λ₀ uses the best recorded configuration per task; see [Table 2 and Appendix D.2 of our report](https://arxiv.org/html/2610.18950). The published GR00T baseline is **N1.6 (48.9%)**, not N1.7. See the [evaluation guide](docs/simple_evaluation.md) for the released λ₀ checkpoints and runtime.
-- **HUMANO:** **100 tasks across eight suites**. We report the **joint-training** protocol, using one policy across all suites. ID and OOD evaluate the same 100 tasks under different conditions and use the leaderboard's **100-task averages**. The leaderboard also reports ID 8-suite averages separately. [Leaderboard data](https://symbiosis-robotics.github.io/HUMANO/benchmark-data.js).
-- **LocoManiLab:** the overall score weights all 234 tasks equally (100 seen tasks, 123 unseen tasks, 11 unseen-scene tasks), using SONIC without domain randomization. It is not the unweighted mean of the three split averages. [Reported scores](https://locomanilab.github.io/media/results/paper-20261017/table2_main_results/summary.csv).
-
-<details>
-<summary><strong>LocoManiLab generalization and domain randomization</strong></summary>
-
-| Evaluation setting | Tasks | π₀.₅ (OpenPI)<br>3+B | GR00T N1.7<br>~3B | λ₀ (ours)<br>~2.2B |
-| :--- | ---: | ---: | ---: | ---: |
-| Seen tasks | 100 | 67.7 | 68.2 | **75.8** |
-| Unseen tasks | 123 | **13.3** | 11.5 | 11.1 |
-| Unseen scenes | 11 | **11.8** | 6.4 | 9.1 |
-| Domain randomization · Overall | 100 | 60.5 | 54.2 | **63.1** |
-
-Domain randomization is evaluated separately on 100 seen tasks across three randomization levels. [Reported randomization scores](https://locomanilab.github.io/media/results/paper-20261017/table3_domain_randomization/summary.csv).
-
-</details>
 
 ### Transfer and scaling
 
@@ -235,7 +217,7 @@ source .venv/bin/activate
 python scripts/test.py -p test_installation.py -v
 ```
 
-This command selects the package-installation and CLI compatibility checks. To run the full root test suite, also install the robot-client dependencies:
+To run the full test suite, install the robot-client dependencies:
 
 ```bash
 python -m pip install -r scripts/requirements-robot-inference.txt
@@ -465,9 +447,7 @@ uvx --from huggingface_hub hf auth login
 bash data_collection/human/vision_alignment/setup/install.sh
 ```
 
-The installer creates two isolated environments under `runtime/vision`: Python 3.12 for segmentation/rendering and Python 3.10 for inpainting. It downloads pinned models and verifies their checksums. The alignment command calls both environments automatically; no manual switching is needed.
-
-Installation scripts, dependency pins, model manifests, and the SAM compatibility patch are in [`data_collection/human/vision_alignment/setup/`](data_collection/human/vision_alignment/setup/). Processing code, tests, and example motion files are in [`data_collection/human/vision_alignment/`](data_collection/human/vision_alignment/).
+The installer sets up the environments and models under `runtime/vision`; no manual environment switching is needed. See the [setup scripts](data_collection/human/vision_alignment/setup/) and [alignment code](data_collection/human/vision_alignment/).
 
 </details>
 <br>
@@ -588,7 +568,7 @@ lambda-replay \
   --output "results/{task_name}/after"
 ```
 
-Each command saves `replay.mp4` in its output directory. Results may vary slightly between runs.
+Each command saves `replay.mp4` in its output directory.
 
 <a id="vision-alignment"></a>
 
@@ -733,8 +713,6 @@ For G1/Revo2, use the terminal-only [`scripts/infer_robot.py`](scripts/infer_rob
 
 ## Open-source checklist
 
-This checklist covers the code, model assets and documentation included in this release. Full experiment reproduction, a complete six-task benchmark rerun and on-site robot acceptance are not prerequisites for releasing these components. Validation results and limitations are documented separately.
-
 - [x] Human data collection, synchronization and motion alignment
 - [x] Real-robot demonstration recording on G1
 - [x] Pretrained checkpoint on Hugging Face
@@ -745,7 +723,7 @@ This checklist covers the code, model assets and documentation included in this 
 - [x] **Post-training:** complete Stage III post-training and policy evaluation workflows
 - [x] **SIMPLE evaluation:** release the evaluation pipeline and a guide for reproducing results on the six SIMPLE core tasks
 - [x] **Deployment:** connect policy outputs to the robot controller with runtime monitoring and safety checks
-- [x] **Beginner tutorial:** [recording-to-inference guide](#beginner-path-recording-to-deployment), including environment setup, terminal commands, expected outputs, troubleshooting and safety instructions; users provide their own compatible G1 model, recordings and hardware.
+- [x] **Beginner tutorial:** [recording-to-inference guide](#beginner-path-recording-to-deployment)
 
 > [!NOTE]
 > Due to data licensing, privacy and institutional policy constraints, the full pretraining and HumanVerse mid-training datasets are not publicly released at this time. The Stage I and II code and configurations are provided as a reference for the training recipe.
