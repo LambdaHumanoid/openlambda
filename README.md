@@ -53,6 +53,8 @@
 
 ## News
 
+- **`2026.12.08`** 🥉 λ₀ ranks **3rd overall** on [LocoManiLab](https://locomanilab.github.io/) with **38.7% success**. Thanks to the LocoManiLab team for running the evaluation! See the [benchmark leaderboard](https://locomanilab.github.io/leaderboard.html).
+- **`2026.12.07`** 🥇 λ₀ ranks **1st on both the ID and OOD joint-training leaderboards** of [HUMANO](https://symbiosis-robotics.github.io/HUMANO/benchmark.html), achieving **38.1% ID / 22.6% OOD success with one policy across all eight suites**. Thanks to the HUMANO / Symbiosis Robotics team for running the evaluation! See the [benchmark comparison](#simulation-benchmarks).
 - **`2026.12.03`** 🤗 We add **[HUMANO](https://github.com/Symbiosis-Robotics/HUMANO)** (Unitree G1 SONIC + Dex3) data and post-training support, and release the **[HUMANO all-in-one checkpoint](https://huggingface.co/lambda-humanoid/lambda0-humano100-100k)** alongside per-suite **[HUMANO checkpoints](https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints)**.
 - **`2026.11.26`** 🤗 We release the six-task **[SIMPLE checkpoints](https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints)** and prebuilt **[SIMPLE evaluation Docker image](https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker)**. See the [SIMPLE evaluation guide](docs/simple_evaluation.md) to get started.
 - **`2026.11.16`** 📖 We release the **Unitree G1 terminal inference runtime and beginner tutorial** (from demonstration recording to policy deployment). See the [inference guide](docs/robot_inference/README.md) ([中文入门教程](docs/robot_inference/tutorial.zh-CN.md)).
@@ -103,6 +105,8 @@
 
 ## Results
 
+### Real-world evaluation
+
 Real-world evaluation on Unitree G1 across four tasks (Close Laptop, Open Fridge, Pull Curtain, Close Drawer), 40 trials per method.
 
 <table>
@@ -131,9 +135,41 @@ Real-world evaluation on Unitree G1 across four tasks (Close Laptop, Open Fridge
 </tr>
 </table>
 
-- **Simulation:** 90.0% success on SIMPLE (six core tasks, three difficulty levels, 180 trials).
+<a id="simulation-benchmarks"></a>
+
+### Simulation benchmarks
+
+Success rates (%, higher is better). Results checked on **2026-12-09**. **Bold** marks the best reported score among the models in each row; **—** means no result is reported in the linked sources for that model and setting. The OpenPI baseline is identified by its model version, **π₀.₅**. Model sizes are shown in billions of parameters (B).
+
+| Benchmark | Tasks | Training / evaluation setting | π₀.₅ (OpenPI)<br>3+B | GR00T N1.7<br>~3B | λ₀ (ours)<br>~2.2B |
+| :--- | ---: | :--- | ---: | ---: | ---: |
+| [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE#-simulation-benchmarking-results) | 6 | Core tasks · Levels 0–2 | 51.1 | — | **90.0** |
+| [HUMANO](https://symbiosis-robotics.github.io/HUMANO/benchmark.html) | 100 | Joint · ID | — | 19.5 | **38.1** |
+| HUMANO | 100 | Joint · OOD (HUMANO-Plus) | — | 14.1 | **22.6** |
+| [LocoManiLab](https://locomanilab.github.io/leaderboard.html) | 234 | SONIC · Overall | 36.5 | 35.5 | **38.7** |
+
+- **SIMPLE:** six tasks × three difficulty levels × 10 trials = 180 trials. λ₀ uses the best recorded configuration per task; see [Table 2 and Appendix D.2 of our report](https://arxiv.org/html/2610.18950). The published GR00T baseline is **N1.6 (48.9%)**, not N1.7. See the [evaluation guide](docs/simple_evaluation.md) for the released λ₀ checkpoints and runtime.
+- **HUMANO:** **100 tasks across eight suites**. We report the **joint-training** protocol, using one policy across all suites. ID and OOD evaluate the same 100 tasks under different conditions and use the leaderboard's **100-task averages**. The leaderboard also reports ID 8-suite averages separately. [Leaderboard data](https://symbiosis-robotics.github.io/HUMANO/benchmark-data.js).
+- **LocoManiLab:** the overall score weights all 234 tasks equally (100 seen tasks, 123 unseen tasks, 11 unseen-scene tasks), using SONIC without domain randomization. It is not the unweighted mean of the three split averages. [Reported scores](https://locomanilab.github.io/media/results/paper-20261017/table2_main_results/summary.csv).
+
+<details>
+<summary><strong>LocoManiLab generalization and domain randomization</strong></summary>
+
+| Evaluation setting | Tasks | π₀.₅ (OpenPI)<br>3+B | GR00T N1.7<br>~3B | λ₀ (ours)<br>~2.2B |
+| :--- | ---: | ---: | ---: | ---: |
+| Seen tasks | 100 | 67.7 | 68.2 | **75.8** |
+| Unseen tasks | 123 | **13.3** | 11.5 | 11.1 |
+| Unseen scenes | 11 | **11.8** | 6.4 | 9.1 |
+| Domain randomization · Overall | 100 | 60.5 | 54.2 | **63.1** |
+
+Domain randomization is evaluated separately on 100 seen tasks across three randomization levels. [Reported randomization scores](https://locomanilab.github.io/media/results/paper-20261017/table3_domain_randomization/summary.csv).
+
+</details>
+
+### Transfer and scaling
+
 - **Zero-shot transfer:** 76.2% progress on long-range loco-manipulation (EgoAlign) and 51.7% on whole-body loco-manipulation (EgoHumanoid-V2).
-- **Data scaling:** with a fixed 2B model, going from 5% to 100% of the human data lowers the minimum validation loss by 35.5% on the representative holdout and 40.6% on the clean holdout.
+- **Data scaling:** with a fixed ~2.2B model, going from 5% to 100% of the human data lowers the minimum validation loss by 35.5% on the representative holdout and 40.6% on the clean holdout.
 
 See the [project page](https://lambdahumanoid.github.io/) and the [report](https://arxiv.org/abs/2610.18950) for the full evaluation.
 
