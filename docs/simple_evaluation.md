@@ -55,6 +55,8 @@ python scripts/serve.py \
 
 Keep RTC disabled. One server instance binds one task's checkpoint and normalization statistics; restart with the matching files when switching tasks, or run separate ports.
 
+To run the HTTP server with the optional [DuoRT](https://github.com/duort-project/duort) CUDA-Graph runtime (`pip install --no-build-isolation "git+https://github.com/duort-project/duort.git"`), pass `--backend duort` (and optionally `--fast-precision fp8` or `--async-slow`).
+
 ### 4. Run evaluation in Docker
 
 From the OpenLambda repository root (replace `/path/to/simple-data` with your local SIMPLE `data/` directory):

@@ -96,9 +96,12 @@ def decode_image(value: Any) -> Image.Image:
     return Image.fromarray(value.astype(np.uint8)).convert("RGB")
 
 
-def move_inputs(inputs: dict[str, torch.Tensor], device: torch.device):
+def move_inputs(inputs: dict[str, Any], device: torch.device) -> dict[str, Any]:
     return {
-        key: value.to(device=device, non_blocking=True) for key, value in inputs.items()
+        key: value.to(device=device, non_blocking=True)
+        if isinstance(value, torch.Tensor)
+        else value
+        for key, value in inputs.items()
     }
 
 
@@ -234,7 +237,9 @@ def build_app(
             DEFAULT_STATE_DISCRETE_BINS,
         ),
     )
-    vlm_dtype = next(policy.vlm.parameters()).dtype
+    vlm_dtype = getattr(policy, "vlm_dtype", None)
+    if vlm_dtype is None:
+        vlm_dtype = next(policy.vlm.parameters()).dtype
     inference_lock = threading.Lock()
     rtc_store = (
         None
@@ -476,6 +481,8 @@ def build_app(
                     generation_kwargs["generator"] = torch.Generator(
                         device=device
                     ).manual_seed(request_seed)
+                if getattr(policy, "backend", "pytorch") == "duort":
+                    policy.observe_history(payload.get("history"))
                 action = policy.generate_actions(
                     **inputs,
                     steps=inference_steps,
@@ -550,7 +557,78 @@ def main(argv=None) -> None:
         default=10,
         help="Fixed number of action diffusion steps accepted by this server.",
     )
+    parser.add_argument(
+        "--backend",
+        choices=("pytorch", "duort"),
+        default="pytorch",
+        help="Execution backend ('pytorch' default or optional 'duort' CUDA-Graph runtime).",
+    )
+    parser.add_argument(
+        "--fast-precision",
+        choices=("bf16", "fp8"),
+        default="bf16",
+        help="Action-expert precision when --backend duort is selected.",
+    )
+    parser.add_argument(
+        "--async-slow",
+        action="store_true",
+        help="Run the VLM backbone asynchronously behind the action expert (--backend duort).",
+    )
+    parser.add_argument(
+        "--num-cameras",
+        type=int,
+        default=1,
+        help="Maximum camera views compiled for --backend duort.",
+    )
+    parser.add_argument(
+        "--image-size",
+        type=str,
+        default=None,
+        help="Camera resolution ('448' or '<H>x<W>') compiled for --backend duort.",
+    )
+    parser.add_argument(
+        "--prompt-len",
+        type=int,
+        default=None,
+        help="Static prompt token capacity compiled for --backend duort.",
+    )
     args = parser.parse_args(argv)
+    if args.backend == "pytorch" and (
+        args.async_slow
+        or args.fast_precision != "bf16"
+        or args.num_cameras != 1
+        or args.image_size is not None
+        or args.prompt_len is not None
+    ):
+        parser.error(
+            "--async-slow, --fast-precision, --num-cameras, --image-size, and "
+            "--prompt-len require --backend duort."
+        )
+    if args.backend == "duort":
+        from lambda0.inference.duort_backend import (
+            parse_cuda_device_id,
+            parse_image_size_arg,
+        )
+
+        if args.processor_path is not None:
+            parser.error("--processor is not supported with --backend duort.")
+        if args.dtype not in ("auto", "bfloat16"):
+            parser.error("--backend duort only supports --dtype auto or bfloat16.")
+        try:
+            parsed_duort_image_size = parse_image_size_arg(args.image_size)
+        except ValueError as exc:
+            parser.error(f"Invalid --image-size: {exc}")
+        eff_dev_str = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
+        try:
+            parse_cuda_device_id(eff_dev_str)
+        except (RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+    else:
+        parsed_duort_image_size = None
+    if args.num_cameras <= 0:
+        parser.error("--num-cameras must be positive.")
+    if args.prompt_len is not None and args.prompt_len < 8:
+        parser.error("--prompt-len must be >= 8.")
     if args.rtc_allow_extrapolation and args.rtc_training_max_delay is None:
         parser.error(
             "--rtc_allow_extrapolation requires --rtc_training_max_delay."
@@ -574,77 +652,107 @@ def main(argv=None) -> None:
         device = torch.device(args.device)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    processor = Lambda0Processor.from_pretrained(
-        args.processor_path or args.model_path
-    )
-    model = Lambda0.from_pretrained(
-        args.model_path,
-        dtype=resolve_dtype(args.dtype, device),
-        low_cpu_mem_usage=True,
-    )
-    model = model.to(device).eval()
-    policy = model
-    state_conditioning_mode, state_discrete_bins = validate_state_conditioning(
-        getattr(
-            policy.config,
-            "state_conditioning_mode",
-            DISCRETE_VLM,
-        ),
-        getattr(
-            policy.config,
-            "state_discrete_bins",
-            DEFAULT_STATE_DISCRETE_BINS,
-        ),
-    )
-    normalizer = (
-        None
-        if args.normalization_path is None
-        else DatasetNormalizer(args.normalization_path)
-    )
-    host = args.host
     info_path = output_dir / "info.json"
     if info_path.exists():
         raise FileExistsError(
             f"{info_path} already exists; stop the existing server or choose "
             "another output directory."
         )
-    with info_path.open("w", encoding="utf-8") as file:
-        json.dump(
-            {
-                "host": host,
-                "port": args.port,
-                "model_path": args.model_path,
-                "default_embodiment_id": args.default_embodiment_id,
-                "default_action_space_id": args.default_action_space_id,
-                "normalization_path": (
-                    None
-                    if args.normalization_path is None
-                    else str(args.normalization_path.resolve())
-                ),
-                "rtc_enabled": args.rtc_training_max_delay is not None,
-                "rtc_training_max_delay": args.rtc_training_max_delay,
-                "rtc_allow_extrapolation": args.rtc_allow_extrapolation,
-                "inference_seed": args.inference_seed,
-                "inference_steps": args.inference_steps,
-                "state_conditioning_mode": state_conditioning_mode,
-                "state_discrete_bins": state_discrete_bins,
-            },
-            file,
-            indent=2,
-        )
-    app = build_app(
-        model,
-        processor,
-        device,
-        default_embodiment_id=args.default_embodiment_id,
-        default_action_space_id=args.default_action_space_id,
-        normalizer=normalizer,
-        rtc_training_max_delay=args.rtc_training_max_delay,
-        rtc_allow_extrapolation=args.rtc_allow_extrapolation,
-        inference_seed=args.inference_seed,
-        inference_steps=args.inference_steps,
-        model_path=str(Path(args.model_path).resolve()),
+    normalizer = (
+        None
+        if args.normalization_path is None
+        else DatasetNormalizer(args.normalization_path)
     )
+    if args.backend == "duort":
+        from lambda0.inference.duort_backend import (
+            DuoRTLambda0Policy,
+            DuoRTLambda0Processor,
+        )
+
+        processor = DuoRTLambda0Processor()
+        model = DuoRTLambda0Policy(
+            args.model_path,
+            device=device,
+            action_space_id=args.default_action_space_id,
+            normalizer_action_space=(
+                None if normalizer is None else normalizer.action_space
+            ),
+            default_embodiment_id=args.default_embodiment_id,
+            num_cameras=args.num_cameras,
+            image_size=parsed_duort_image_size,
+            prompt_len=args.prompt_len,
+            inference_steps=args.inference_steps,
+            fast_precision=args.fast_precision,
+            async_slow=args.async_slow,
+            rtc_enabled=args.rtc_training_max_delay is not None,
+        )
+    else:
+        processor = Lambda0Processor.from_pretrained(
+            args.processor_path or args.model_path
+        )
+        model = Lambda0.from_pretrained(
+            args.model_path,
+            dtype=resolve_dtype(args.dtype, device),
+            low_cpu_mem_usage=True,
+        )
+        model = model.to(device).eval()
+    policy = model
+    host = args.host
+    try:
+        state_conditioning_mode, state_discrete_bins = validate_state_conditioning(
+            getattr(
+                policy.config,
+                "state_conditioning_mode",
+                DISCRETE_VLM,
+            ),
+            getattr(
+                policy.config,
+                "state_discrete_bins",
+                DEFAULT_STATE_DISCRETE_BINS,
+            ),
+        )
+        with info_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                {
+                    "host": host,
+                    "port": args.port,
+                    "model_path": args.model_path,
+                    "default_embodiment_id": args.default_embodiment_id,
+                    "default_action_space_id": args.default_action_space_id,
+                    "normalization_path": (
+                        None
+                        if args.normalization_path is None
+                        else str(args.normalization_path.resolve())
+                    ),
+                    "rtc_enabled": args.rtc_training_max_delay is not None,
+                    "rtc_training_max_delay": args.rtc_training_max_delay,
+                    "rtc_allow_extrapolation": args.rtc_allow_extrapolation,
+                    "inference_seed": args.inference_seed,
+                    "inference_steps": args.inference_steps,
+                    "backend": args.backend,
+                    "state_conditioning_mode": state_conditioning_mode,
+                    "state_discrete_bins": state_discrete_bins,
+                },
+                file,
+                indent=2,
+            )
+        app = build_app(
+            model,
+            processor,
+            device,
+            default_embodiment_id=args.default_embodiment_id,
+            default_action_space_id=args.default_action_space_id,
+            normalizer=normalizer,
+            rtc_training_max_delay=args.rtc_training_max_delay,
+            rtc_allow_extrapolation=args.rtc_allow_extrapolation,
+            inference_seed=args.inference_seed,
+            inference_steps=args.inference_steps,
+            model_path=str(Path(args.model_path).resolve()),
+        )
+    except Exception:
+        if args.backend == "duort":
+            model.close()
+        raise
     uvicorn.run(app, host=host, port=args.port)
 
 
