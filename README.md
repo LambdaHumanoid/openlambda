@@ -551,17 +551,16 @@ Output: `aligned.mp4` and `run.json`. The pipeline segments human arms, inpaints
 
 ## HumanVerse in motion
 
-Explore synchronized egocentric video, whole-body motion, and hand motion. Click the preview to open the interactive 3D viewer.
+Explore six recordings with synchronized egocentric video, whole-body motion, and hand motion. Click the preview to open the HumanVerse Viewer on Hugging Face.
 
 <p align="center">
-  <a href="https://lambdahumanoid.github.io/#humanverse-gallery">
-    <img src="docs/assets/humanverse-motion.gif" width="960" alt="HumanVerse in motion: synchronized 3D human motion and egocentric video. Click to open the interactive viewer.">
+  <a href="https://huggingface.co/spaces/lambda-humanoid/HumanVerse-500-Viewer">
+    <img src="docs/assets/humanverse-motion.gif" width="960" alt="HumanVerse in motion: six recordings of synchronized 3D human motion and egocentric video. Click to open the Hugging Face Viewer.">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://lambdahumanoid.github.io/#humanverse-gallery"><strong>Interactive 3D viewer ↗</strong></a> ·
-  <a href="https://huggingface.co/spaces/lambda-humanoid/HumanVerse-500-Viewer">Hugging Face Viewer ↗</a> ·
+  <a href="https://huggingface.co/spaces/lambda-humanoid/HumanVerse-500-Viewer"><strong>Open Hugging Face Viewer ↗</strong></a> ·
   <a href="https://huggingface.co/datasets/lambda-humanoid/HumanVerse-500-sample">Sample dataset ↗</a>
 </p>
 
