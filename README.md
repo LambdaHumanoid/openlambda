@@ -191,15 +191,11 @@ cd openlambda
 
 ### Beginner path: recording to deployment
 
-Follow these stages in order; do not begin with robot execution.
-
-1. **Set up separate environments:** [Python 3.11 model environment](#lambda0-install) with the `serve` extra, plus the [robot/SONIC environments](#robot-runtime-environment) when using hardware.
-2. **Record one short demonstration:** follow the [G1 recording tutorial](data_collection/robot/docs/tutorial.zh-CN.md), then verify and export it. Expected export: `data.parquet`, `ego_view.mp4` and `episode.json`. Stopping the recorder does not stop the robot.
-3. **Prepare the right data:** an exported aligned episode is directly usable for offline G1 inference. Training additionally needs canonical metadata and `lambda0 prepare`; see the [preparation distinction and expected outputs](docs/robot_inference/tutorial.zh-CN.md#2-录一段样例并准备离线输入). A new recording's statistics must not replace a checkpoint's training normalizer.
-4. **Run local offline inference:** obtain a compatible checkpoint, processor and checkpoint-bound normalization bundle, start the existing `lambda0 serve`, then use [`check` and `predict`](docs/robot_inference/tutorial.zh-CN.md#4-用一份-json-连接同一个模型服务). This reads a recorded frame and saves predictions without publishing robot actions.
-5. **Initialize the base controller deliberately, preview, then execute the policy:** follow the [terminal runtime guide](docs/robot_inference/tutorial.zh-CN.md#6-实时预览与显式执行). After offline prediction and camera/hand readiness checks, fresh SONIC startup requires an explicit physical controller initialization before live preview: `g1_debug` is only published in CONTROL, not WAIT_FOR_CONTROL. `run` then previews without publishing VLA actions, although the base controller is already active; only `run --execute` requests policy execution after controller, hand-unit and initial-pose gates. Know the [three different meanings of stop](docs/robot_inference/tutorial.zh-CN.md#7-三种停止不可混为一谈).
-
-This guide covers the released tools and commands, not a turnkey hardware deployment. [Real G1 checkpoint inference on a recorded frame has passed](docs/robot_inference/README.md#verification-boundary). Users supply their own G1 task checkpoint, recording and hardware environment; the public SIMPLE checkpoints use a different action contract and cannot substitute for a G1 SONIC task checkpoint. Full on-robot hardware validation is outside this code-and-documentation release.
+1. **Set up:** install the [model environment](#lambda0-install) with `serve` and the [robot/SONIC runtime](#robot-runtime-environment).
+2. **Record:** [collect and export a G1 demonstration](data_collection/robot/docs/tutorial.zh-CN.md).
+3. **Prepare:** follow the [data and checkpoint setup](docs/robot_inference/tutorial.zh-CN.md#2-录一段样例并准备离线输入).
+4. **Check offline:** start `lambda0 serve`, then run [`check` and `predict`](docs/robot_inference/tutorial.zh-CN.md#4-用一份-json-连接同一个模型服务).
+5. **Deploy:** follow the [G1 tutorial](docs/robot_inference/tutorial.zh-CN.md#6-实时预览与显式执行) for controller initialization, live preview, and execution.
 
 <a id="model-training"></a>
 
@@ -225,7 +221,7 @@ python -m pip install -r scripts/requirements-robot-inference.txt
 python scripts/test.py -v
 ```
 
-Optional extras: `bash scripts/install.sh serve,tracking` enables HTTP inference and WandB; `fast` adds platform-dependent GPU kernels. Existing environments can still use `python -m pip install -e .` (or `.[serve]`, `.[tracking]`, `.[fast]`) from the repository root.
+Optional extras: `bash scripts/install.sh serve,tracking` adds HTTP inference and WandB; `fast` adds optional GPU kernels.
 
 ### Training
 
@@ -237,7 +233,7 @@ Optional extras: `bash scripts/install.sh serve,tracking` enables HTTP inference
 
 The Stage III example initializes from the raw weights in the [pretrained checkpoint](https://huggingface.co/lambda-humanoid/lambda0-midtrain-100k). Set `STAGE2_CHECKPOINT_DIR` to its downloaded directory.
 
-From the repository root, set the paths required by the selected config, then prepare data and validate it (Stage I example). Relative paths in JSON configs resolve from the config file; command-line paths resolve from the current working directory:
+Set the data paths, then prepare and validate (Stage I example). Config paths are relative to the JSON file; CLI paths are relative to the working directory:
 
 ```bash
 python scripts/prepare.py --source-config configs/lambda0/pretrain/data.json \
@@ -570,11 +566,11 @@ Explore six recordings with synchronized egocentric video, whole-body motion, an
 
 ## Inference
 
-`python scripts/serve.py` (also `lambda0 serve`) takes camera observations, language instructions, and proprioceptive state, and returns actions for the checkpoint's configured action space. It does not send actuator commands. Motion-level simulation replay is available under [Action alignment](#action-alignment).
+`lambda0 serve` returns actions from camera images, language instructions, and robot state. It does not send actuator commands.
 
-For the six SIMPLE core tasks, use [`scripts/eval_simple.py`](scripts/eval_simple.py) with the prebuilt [SIMPLE evaluation Docker image](https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker) and the [six-task SIMPLE checkpoints](https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints). The [SIMPLE evaluation guide](docs/simple_evaluation.md) covers checkpoint setup, Docker usage, task-specific normalization, evaluation settings and result validation.
-
-For G1/Revo2, use the terminal-only [`scripts/infer_robot.py`](scripts/infer_robot.py) client with the existing model service and [`configs/robot_inference/lambda0_g1.json`](configs/robot_inference/lambda0_g1.json). Start with [offline inference, live preview and explicit execution](docs/robot_inference/README.md), or the [Chinese beginner tutorial](docs/robot_inference/tutorial.zh-CN.md). SONIC, hardware SDKs and weights remain external, separately licensed dependencies; local protocol checks are not evidence of safe physical operation.
+- **SIMPLE:** use the [evaluation guide](docs/simple_evaluation.md) with the released checkpoints and Docker image.
+- **G1/Revo2:** follow the [inference guide](docs/robot_inference/README.md) or [中文入门教程](docs/robot_inference/tutorial.zh-CN.md) for offline prediction, live preview, and execution.
+- **Motion replay:** see the [alignment guide](docs/data_alignment.md#action-alignment).
 
 <a id="todo"></a>
 <a id="workflow--release-checklist"></a>
@@ -637,13 +633,10 @@ If you find λ₀ or openlambda useful in your research, please cite our report:
 }
 ```
 
-### Related works
+<a id="related-works"></a>
 
-| Paper | arXiv |
-| :--- | :--- |
-| **Towards a General Humanoid Loco-Manipulation Model via Egocentric Whole-Body Human Data Pretraining** | [2610.00438](https://arxiv.org/abs/2610.00438) |
-| **EgoHumanoid-V2:** Human-to-Humanoid Transfer of Coordinated Whole-Body Skills for Loco-Manipulation | [2609.37181](https://arxiv.org/abs/2609.37181) |
-| **EgoAlign:** Bridging the Human-Humanoid Gap for Long-Range Loco-Manipulation | [2609.38046](https://arxiv.org/abs/2609.38046) |
+<details>
+<summary><strong>Related works</strong></summary>
 
 ```bibtex
 @article{xu2026generalhumanoidlocomanipulationmodel,
@@ -668,31 +661,16 @@ If you find λ₀ or openlambda useful in your research, please cite our report:
 }
 ```
 
----
+</details>
 
 <a id="acknowledgments"></a>
 
 ## Acknowledgments
 
-openlambda builds on the following open-source projects and prior work. We thank their authors for making them available.
-
-| Area | Projects |
-| :--- | :--- |
-| Policy learning | [X-VLA](https://github.com/2toinf/X-VLA), [StarVLA](https://github.com/starVLA/starVLA) |
-| Whole-body control | [SONIC](https://github.com/NVlabs/GR00T-WholeBodyControl) |
-| Human data collection | [XRoboToolkit](https://github.com/XR-Robotics/XRoboToolkit-Unity-Client), [Open GoPro](https://github.com/gopro/OpenGoPro) |
-| Robot data collection | [Unitree G1](https://www.unitree.com/g1/) model files |
-| Motion alignment | [EgoHumanoid-V2](https://opendrivelab.com/EgoHumanoid-V2/), [EgoAlign](https://lambdahumanoid.github.io/EgoAlign/) |
-
-See [NOTICE](NOTICE) for detailed source and asset attributions.
+Thanks to [X-VLA](https://github.com/2toinf/X-VLA), [StarVLA](https://github.com/starVLA/starVLA), [SONIC](https://github.com/NVlabs/GR00T-WholeBodyControl), [XRoboToolkit](https://github.com/XR-Robotics/XRoboToolkit-Unity-Client), [Open GoPro](https://github.com/gopro/OpenGoPro), [Unitree](https://www.unitree.com/g1/), [EgoHumanoid-V2](https://opendrivelab.com/EgoHumanoid-V2/), and [EgoAlign](https://lambdahumanoid.github.io/EgoAlign/). See [NOTICE](NOTICE) for attributions.
 
 <a id="license"></a>
 
 ## License
 
-openlambda is released under the [Apache License 2.0](LICENSE).
-
-Third-party components keep their original licenses:
-
-- The Unitree G1 model files in [`data_collection/robot/hardware/model`](data_collection/robot/hardware/model) are licensed under the [BSD 3-Clause License](data_collection/robot/hardware/model/LICENSE).
-- SONIC, hardware SDKs and model weights are installed separately and are subject to their own licenses and terms.
+[Apache License 2.0](LICENSE). Third-party components retain their original licenses, including the G1 model’s [BSD 3-Clause License](data_collection/robot/hardware/model/LICENSE).
