@@ -54,7 +54,7 @@
 
 ## News
 
-- **`2026.12.19`** 🎉 [λ₀](https://arxiv.org/abs/2610.18950) and [EgoHumanoid-V2](https://arxiv.org/abs/2609.37181) have been accepted to **[ICLR 2027](https://iclr.cc/Conferences/2027)**. See you in California!
+- **`2026.12.19`** 🎉 [λ₀](https://arxiv.org/abs/2610.00438) and [EgoHumanoid-V2](https://arxiv.org/abs/2609.37181) have been accepted to **[ICLR 2027](https://iclr.cc/Conferences/2027)**. See you in California!
 - **`2026.12.08`** 🥉 λ₀ ranks **3rd overall** on [LocoManiLab](https://locomanilab.github.io/) with **38.7% success**. Thanks to the LocoManiLab team for running the evaluation! See the [benchmark leaderboard](https://locomanilab.github.io/leaderboard.html).
 - **`2026.12.07`** 🥇 λ₀ ranks **1st on both the ID and OOD joint-training leaderboards** of [HUMANO](https://symbiosis-robotics.github.io/HUMANO/benchmark.html), achieving **38.1% ID / 22.6% OOD success with one policy across all eight suites**. Thanks to the HUMANO / Symbiosis Robotics team for running the evaluation! See the [benchmark comparison](#simulation-benchmarks).
 - **`2026.12.03`** 🤗 We add **[HUMANO](https://github.com/Symbiosis-Robotics/HUMANO)** (Unitree G1 SONIC + Dex3) data and post-training support, and release the **[HUMANO all-in-one checkpoint](https://huggingface.co/lambda-humanoid/lambda0-humano100-100k)** alongside per-suite **[HUMANO checkpoints](https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints)**.
