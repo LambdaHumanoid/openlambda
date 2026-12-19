@@ -18,11 +18,6 @@
   <a href="https://huggingface.co/spaces/lambda-humanoid/HumanVerse-500-Viewer"><img src="https://img.shields.io/badge/🤗_Space-HumanVerse_viewer-FFD21E" alt="HumanVerse viewer"></a>
   <a href="https://github.com/LambdaHumanoid/OnboardMimic"><img src="https://img.shields.io/badge/🚀_WBC-OnboardMimic-181717" alt="OnboardMimic"></a>
   <a href="docs/robot_inference/README.md"><img src="https://img.shields.io/badge/📖_Guide-G1_Tutorial-0EA5E9" alt="Unitree G1 Tutorial"></a>
-  <br>
-  <a href="https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints"><img src="https://img.shields.io/badge/🤗_Model-SIMPLE_checkpoints-FFD21E" alt="SIMPLE checkpoints"></a>
-  <a href="https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker"><img src="https://img.shields.io/badge/🤗_Docker-SIMPLE_eval-FFD21E" alt="SIMPLE evaluation Docker"></a>
-  <a href="https://huggingface.co/lambda-humanoid/lambda0-humano100-100k"><img src="https://img.shields.io/badge/🤗_Model-HUMANO_all--in--one-FFD21E" alt="HUMANO all-in-one checkpoint"></a>
-  <a href="https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints"><img src="https://img.shields.io/badge/🤗_Model-HUMANO_per--suite-FFD21E" alt="HUMANO per-suite checkpoints"></a>
 </p>
 
 <p align="center">
@@ -54,19 +49,19 @@
 
 ## News
 
-- **`2026.12.19`** 🎉 [λ₀](https://arxiv.org/abs/2610.00438) and [EgoHumanoid-V2](https://arxiv.org/abs/2609.37181) have been accepted to **[ICLR 2027](https://iclr.cc/Conferences/2027)**. See you in California!
-- **`2026.12.08`** 🥉 λ₀ ranks **3rd overall** on [LocoManiLab](https://locomanilab.github.io/) with **38.7% success**. Thanks to the LocoManiLab team for running the evaluation! See the [benchmark leaderboard](https://locomanilab.github.io/leaderboard.html).
-- **`2026.12.07`** 🥇 λ₀ ranks **1st on both the ID and OOD joint-training leaderboards** of [HUMANO](https://symbiosis-robotics.github.io/HUMANO/benchmark.html), achieving **38.1% ID / 22.6% OOD success with one policy across all eight suites**. Thanks to the HUMANO / Symbiosis Robotics team for running the evaluation! See the [benchmark comparison](#simulation-benchmarks).
-- **`2026.12.03`** 🤗 We add **[HUMANO](https://github.com/Symbiosis-Robotics/HUMANO)** (Unitree G1 SONIC + Dex3) data and post-training support, and release the **[HUMANO all-in-one checkpoint](https://huggingface.co/lambda-humanoid/lambda0-humano100-100k)** alongside per-suite **[HUMANO checkpoints](https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints)**.
-- **`2026.11.26`** 🤗 We release the six-task **[SIMPLE checkpoints](https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints)** and prebuilt **[SIMPLE evaluation Docker image](https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker)**. See the [SIMPLE evaluation guide](docs/simple_evaluation.md) to get started.
-- **`2026.11.16`** 📖 We release the **Unitree G1 terminal inference runtime and beginner tutorial** (from demonstration recording to policy deployment). See the [inference guide](docs/robot_inference/README.md) ([中文入门教程](docs/robot_inference/tutorial.zh-CN.md)).
-- **`2026.11.11`** 🚀 We release **[OnboardMimic](https://github.com/LambdaHumanoid/OnboardMimic)**, an onboard WBC platform that brings **SONIC directly to Unitree G1’s Jetson**.
-- **`2026.10.27`** 🤖 Real-robot demonstration collection for Unitree G1 is released. See the [collection guide](data_collection/robot/README.md) ([中文教程](data_collection/robot/docs/tutorial.zh-CN.md)).
-- **`2026.10.21`** 🤗 The λ₀ report is featured in [Hugging Face Daily Papers](https://huggingface.co/papers/2610.18950).
-- **`2026.10.14`** 🚀 **openlambda** is open-sourced with λ₀ training code, human data collection, motion alignment and [alignment examples](https://github.com/LambdaHumanoid/openlambda/releases/tag/v0.1.1).
-- **`2026.10.13`** 📄 The [λ₀ report](https://arxiv.org/abs/2610.18950) is on arXiv: from everyday human experience to humanoid intelligence. The shape of **λ** echoes **人**, the Chinese character for “human”.
-- **`2026.09.30`** 📄 [Towards a General Humanoid Loco-Manipulation Model via Egocentric Whole-Body Human Data Pretraining](https://arxiv.org/abs/2610.00438) is on arXiv.
-- **`2026.09.29`** 📄 [EgoHumanoid-V2](https://arxiv.org/abs/2609.37181) and [EgoAlign](https://arxiv.org/abs/2609.38046) are on arXiv.
+- `2026.12.19` 🎉 [λ₀](https://arxiv.org/abs/2610.00438) and [EgoHumanoid-V2](https://arxiv.org/abs/2609.37181) accepted to [ICLR 2027](https://iclr.cc/Conferences/2027). See you in California!
+- `2026.12.08` 🥉 λ₀ ranks 3rd overall on [LocoManiLab](https://locomanilab.github.io/leaderboard.html) with 38.7% success. Thanks to the LocoManiLab team for running the evaluation!
+- `2026.12.07` 🥇 λ₀ ranks 1st on [HUMANO Joint](https://symbiosis-robotics.github.io/HUMANO/benchmark.html) in both ID and OOD: 38.1% / 22.6%, using one policy across eight suites. Thanks to the HUMANO / Symbiosis Robotics team for running the evaluation!
+- `2026.12.03` 🤗 [HUMANO](https://github.com/Symbiosis-Robotics/HUMANO) data and post-training support released for G1 SONIC + Dex3, with [joint](https://huggingface.co/lambda-humanoid/lambda0-humano100-100k) and [per-suite](https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints) checkpoints.
+- `2026.11.26` 🤗 Six-task [SIMPLE checkpoints](https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints) and [evaluation Docker image](https://huggingface.co/datasets/lambda-humanoid/lambda0-simple-eval-docker) released. [Evaluation guide →](docs/simple_evaluation.md)
+- `2026.11.16` 📖 G1 inference runtime and recording-to-deployment tutorial released. [Guide](docs/robot_inference/README.md) · [中文教程](docs/robot_inference/tutorial.zh-CN.md)
+- `2026.11.11` 🚀 [OnboardMimic](https://github.com/LambdaHumanoid/OnboardMimic) released: run SONIC onboard Unitree G1’s Jetson.
+- `2026.10.27` 🤖 G1 demonstration collection released. [Guide](data_collection/robot/README.md) · [中文教程](data_collection/robot/docs/tutorial.zh-CN.md)
+- `2026.10.21` 🤗 λ₀ featured in [Hugging Face Daily Papers](https://huggingface.co/papers/2610.18950).
+- `2026.10.14` 🚀 OpenLambda released with λ₀ training, human data collection, motion alignment, and [examples](https://github.com/LambdaHumanoid/openlambda/releases/tag/v0.1.1).
+- `2026.10.13` 📄 [λ₀ report](https://arxiv.org/abs/2610.18950) released: learning humanoid loco-manipulation from everyday human experience.
+- `2026.09.30` 📄 [Towards a General Humanoid Loco-Manipulation Model via Egocentric Whole-Body Human Data Pretraining](https://arxiv.org/abs/2610.00438) on arXiv.
+- `2026.09.29` 📄 [EgoHumanoid-V2](https://arxiv.org/abs/2609.37181) and [EgoAlign](https://arxiv.org/abs/2609.38046) on arXiv.
 
 <a id="highlights"></a>
 
