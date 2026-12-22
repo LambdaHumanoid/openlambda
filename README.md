@@ -49,6 +49,7 @@
 
 ## News
 
+- `2026.12.23` 🚀 λ₀ is now supported in [StarVLA](https://github.com/starVLA/starVLA) for training and inference on SIMPLE and HUMANO. Give it a try! [Get started →](https://github.com/starVLA/starVLA/tree/starVLA_dev/examples/modelExtensions/OpenLambda)
 - `2026.12.19` 🎉 [λ₀](https://arxiv.org/abs/2610.00438) and [EgoHumanoid-V2](https://arxiv.org/abs/2609.37181) accepted to [ICLR 2027](https://iclr.cc/Conferences/2027). See you in California!
 - `2026.12.08` 🥉 λ₀ ranks 3rd overall on [LocoManiLab](https://locomanilab.github.io/leaderboard.html) with 38.7% success. Thanks to the LocoManiLab team for running the evaluation!
 - `2026.12.07` 🥇 λ₀ ranks 1st on [HUMANO Joint](https://symbiosis-robotics.github.io/HUMANO/benchmark.html) in both ID and OOD: 38.1% / 22.6%, using one policy across eight suites. Thanks to the HUMANO / Symbiosis Robotics team for running the evaluation!
