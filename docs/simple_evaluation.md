@@ -12,8 +12,7 @@ Evaluate λ₀ on all six SIMPLE core tasks using OpenLambda's HTTP policy serve
   source .venv/bin/activate
   python -m pip install huggingface_hub
   ```
-- **Docker with NVIDIA GPU support** (`nvidia-container-toolkit`) for running `lambda0-simple-eval:v1`.
-- **SIMPLE evaluation assets (`simple-data/`):** Download the official SIMPLE scene assets, robot models, and LeRobot evaluation datasets (`evals/simple-eval/<EnvName>/level-{0,1,2}`) following the [SIMPLE repository](https://github.com/physical-superintelligence-lab/SIMPLE).
+- **Docker with NVIDIA GPU support** (`nvidia-container-toolkit`) for running `lambda0-simple-eval:v1`. The prebuilt image already bundles the six-task SIMPLE scene assets, robot models, and evaluation datasets under `/workspace/SIMPLE/data` (adapted from [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE)).
 
 ### 2. Download checkpoints and Docker image
 
@@ -57,14 +56,13 @@ Keep RTC disabled. One server instance binds one task's checkpoint and normaliza
 
 ### 4. Run evaluation in Docker
 
-From the OpenLambda repository root (replace `/path/to/simple-data` with your local SIMPLE `data/` directory):
+From the OpenLambda repository root:
 
 ```bash
 docker run --rm --gpus all --network host --shm-size=16g \
   -e MUJOCO_GL=egl -e PYOPENGL_PLATFORM=egl -e SIMPLE_DISABLE_TUI=1 \
   -e no_proxy=127.0.0.1,localhost -e NO_PROXY=127.0.0.1,localhost \
   -v "$(pwd):/openlambda:ro" \
-  -v "/path/to/simple-data:/workspace/SIMPLE/data:ro" \
   -v "$(pwd)/eval_out:/eval_out" \
   lambda0-simple-eval:v1 \
   /workspace/SIMPLE/.venv/bin/python /openlambda/scripts/eval_simple.py \
@@ -76,7 +74,7 @@ docker run --rm --gpus all --network host --shm-size=16g \
     --output /eval_out/xmove_pick-level-0
 ```
 
-- `--data-root` must point to the specific `level-{0,1,2}` directory containing `meta/info.json`.
+- `--data-root` points to the bundled `/workspace/SIMPLE/data/evals/simple-eval/<EnvName>/level-{0,1,2}` directory inside the image (you can optionally mount a custom local `simple-data/` directory over `/workspace/SIMPLE/data:ro` if needed).
 - `--output` must be a new directory that does not already exist.
 - Passing `no_proxy=127.0.0.1,localhost` prevents host HTTP proxies from intercepting localhost requests between the container and `serve.py`.
 - For a fast smoke test, add `--num-episodes 1 --max-episode-steps 120` (for AMO tasks, keep `--max-episode-steps` above the 60-step stand warmup).
@@ -112,7 +110,7 @@ Before launching the simulator, the launcher checks the server's `/health` contr
 
 - `examples/simple/` provides a process-local namespace overlay exposing `openlambda_amo` and `openlambda_decoupled_wbc` without modifying the installed SIMPLE checkout.
 - Both adapters send one left-head RGB image, the task instruction and a 32-dim proprioceptive state, and execute the returned 36-dim action chunk:
-  - **`openlambda_amo`:** observes commanded torso roll/pitch/yaw and absolute height (`+0.75`); executes the full model chunk by default (overridable via `--action-horizon`).
+  - **`openlambda_amo`:** observes commanded torso roll/pitch/yaw and absolute height (`+0.75`); executes `SIMPLE_ACTION_HORIZON=50` (full chunk) by default (overridable via `--action-horizon`).
   - **`openlambda_decoupled_wbc`:** observes measured waist roll/pitch/yaw (`qpos[[13, 14, 12]]`) and the last executed base height (`0.74`, `SIMPLE_HEIGHT_SNAP=1`), executes `SIMPLE_ACTION_HORIZON=20` steps per chunk, and advances the controller clock with `SIMPLE_CLOCK_MODE=sim_step` when supported.
 - Checkpoints must be complete directories (`model.safetensors`, `config.json`, processor/tokenizer files, `data_bundle/manifest.json`, and `data_bundle/stats/*.json`). EMA and optimizer states are not required.
 - If concurrent cold starts fail while loading renderer assets on the same host, stagger simulator startups by a few seconds.

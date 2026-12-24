@@ -63,7 +63,8 @@ class OpenlambdaDecoupledWbcAgent(SonicDecoupledWbcAgent):
         ]
 
     def _make_session_id(self) -> str:
-        return f"openlambda-decoupled-wbc-{os.getpid()}-{self._session_idx}"
+        lvl = os.environ.get("SIMPLE_EVAL_LEVEL", "lvl")
+        return f"psi0-sonic-{lvl}-{self._session_idx}"
 
     def _current_time(self) -> float:
         if hasattr(self, "_now"):
@@ -102,9 +103,7 @@ class OpenlambdaDecoupledWbcAgent(SonicDecoupledWbcAgent):
             ).astype(np.float32)
 
             ep_idx = int(info.get("episode_index", -1)) if info is not None else -1
-            session_id = (
-                f"openlambda-decoupled-wbc-ep{ep_idx}" if ep_idx >= 0 else self._session_id
-            )
+            session_id = f"psi0-sonic-ep{ep_idx}" if ep_idx >= 0 else self._session_id
             history = {
                 "session_id": session_id,
                 "episode_index": ep_idx,
@@ -160,7 +159,8 @@ class OpenlambdaDecoupledWbcAgent(SonicDecoupledWbcAgent):
 
         control_freq = self._control_frequency
         target_upper_body_pose = np.array(
-            [action_cmd["target_upper_body_pose"][name] for name in self.sonic_upper_joint_names]
+            [action_cmd["target_upper_body_pose"][name] for name in self.sonic_upper_joint_names],
+            dtype=np.float32,
         )
         goal = {
             "target_upper_body_pose": target_upper_body_pose,

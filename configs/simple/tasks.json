@@ -26,7 +26,8 @@
     "eval_module": "simple.cli.eval",
     "normalization_dataset": "psi_simple_task_01",
     "normalization": "normalization/bend_pick.json",
-    "default_success_criteria": 0.9
+    "default_success_criteria": 0.9,
+    "default_action_horizon": 50
   },
   "tabletop_grasp": {
     "env": "simple/G1WholebodyTabletopGraspMP-v0",
@@ -35,7 +36,8 @@
     "eval_module": "simple.cli.eval",
     "normalization_dataset": "psi_simple_task_02",
     "normalization": "normalization/tabletop_grasp.json",
-    "default_success_criteria": 0.9
+    "default_success_criteria": 0.9,
+    "default_action_horizon": 50
   },
   "xmove_bend_pick": {
     "env": "simple/G1WholebodyXMoveBendPickTeleop-v0",

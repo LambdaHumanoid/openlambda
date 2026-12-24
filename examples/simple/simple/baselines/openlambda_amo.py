@@ -47,7 +47,8 @@ class OpenlambdaAmoAgent(PrimitiveAgent):
         self._reset_history = True
 
     def _make_session_id(self):
-        return f"openlambda-amo-{os.getpid()}-{self._session_idx}"
+        lvl = os.environ.get("SIMPLE_EVAL_LEVEL", "lvl")
+        return f"psi0-{lvl}-{self._session_idx}"
 
     def get_action(self, observation, instruction=None, info=None, conditions=None, **kwargs):
         require_instruction(instruction)
@@ -75,9 +76,11 @@ class OpenlambdaAmoAgent(PrimitiveAgent):
                     ],
                 )
             ).astype(np.float32)[None]
+            ep_idx = int(info.get("episode_index", -1)) if info is not None else -1
+            session_id = f"psi0-ep{ep_idx}" if ep_idx >= 0 else self._session_id
             history = {
-                "session_id": self._session_id,
-                "episode_index": int(info.get("episode_index", -1)) if info is not None else -1,
+                "session_id": session_id,
+                "episode_index": ep_idx,
                 "step_index": int(self._global_step_idx),
             }
             if self._reset_history:

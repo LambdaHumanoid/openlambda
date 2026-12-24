@@ -98,6 +98,7 @@ class SimpleBackendAndTasksConfigTests(unittest.TestCase):
             self.assertEqual(tasks[name]["policy"], "openlambda_amo")
             self.assertEqual(tasks[name]["eval_module"], "simple.cli.eval")
             self.assertEqual(tasks[name]["default_success_criteria"], 0.9)
+            self.assertEqual(tasks[name]["default_action_horizon"], 50)
         for name in ("handover", "xmove_pick", "xmove_bend_pick", "mobile_pick_place"):
             self.assertEqual(tasks[name]["backend"], "decoupled_wbc")
             self.assertEqual(tasks[name]["policy"], "openlambda_decoupled_wbc")
@@ -312,8 +313,9 @@ class DecoupledWbcAdapterTests(unittest.TestCase):
             np.testing.assert_allclose(state0[0, 28:31], qpos[[13, 14, 12]])
             self.assertAlmostEqual(float(state0[0, 31]), float(np.float32(0.74)), places=6)
             self.assertTrue(hist0.get("reset"))
-            self.assertEqual(hist0["session_id"], "openlambda-decoupled-wbc-ep2")
+            self.assertEqual(hist0["session_id"], "psi0-sonic-ep2")
             self.assertEqual(hist0["action_exec_horizon"], 4)
+            self.assertEqual(agent._wbc_policy.goals[0]["target_upper_body_pose"].dtype, np.float32)
 
             _, _, hist1, _ = client.calls[1]
             self.assertNotIn("reset", hist1)
